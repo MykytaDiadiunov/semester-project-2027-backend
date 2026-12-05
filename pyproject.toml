@@ -1,0 +1,9 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+exclude = ["migrations"]
+fix = true
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "A", "PLC", "PLE", "PLW", "I", "DJ", "N"]
+ignore = ["F811", "DJ001", "PLC0206", "DJ012"]
