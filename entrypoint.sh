@@ -4,6 +4,8 @@ python manage.py collectstatic --noinput || echo "Warning: collectstatic failed,
 
 python manage.py migrate --noinput
 
+python manage.py seed_roles
+
 echo "Checking superuser..."
 
 python manage.py shell -c "

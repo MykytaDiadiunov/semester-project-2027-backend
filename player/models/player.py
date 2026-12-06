@@ -1,0 +1,56 @@
+from typing import TYPE_CHECKING
+
+from django.db import models
+
+from common.models import UUIDModel
+from player.utils.player import generate_session_token
+
+if TYPE_CHECKING:
+    from django.db.models.manager import RelatedManager
+
+    from game.models.card import CardDraw
+    from player.models import PlayerRole
+    from room.models import Room
+
+
+class PlayerRole(models.Model):
+    players: "RelatedManager[Player]"
+
+    name = models.CharField(max_length=150, unique=True)
+    slug = models.SlugField(unique=True)
+    description = models.TextField()
+    action_text = models.CharField(max_length=150)
+    start_balance = models.BigIntegerField(default=100)
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.action_text})"
+
+
+class Player(UUIDModel):
+    draws: "RelatedManager[CardDraw]"
+
+    session_token = models.CharField(unique=True, max_length=64, editable=False, default=generate_session_token)
+    nickname = models.CharField(max_length=50)
+    avatar = models.CharField(max_length=200)
+
+    is_ready = models.BooleanField(default=False)
+
+    balance = models.BigIntegerField(default=0)
+
+    room: "models.ForeignKey[Room]" = models.ForeignKey("room.Room", on_delete=models.CASCADE, related_name="players")
+    role = models.ForeignKey(
+        PlayerRole,
+        on_delete=models.SET_NULL,
+        related_name="players",
+        blank=True,
+        null=True,
+    )
+
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def is_host(self) -> bool:
+        return self.room.host_id == self.id
+
+    def __str__(self) -> str:
+        return self.nickname

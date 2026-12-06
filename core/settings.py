@@ -30,7 +30,11 @@ INSTALLED_APPS = [
     "django_filters",
     "corsheaders",
     "drf_spectacular",
+    "common",
     "user",
+    "room",
+    "player",
+    "game",
 ]
 
 MIDDLEWARE = [
