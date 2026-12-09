@@ -1,3 +1,4 @@
+import uuid
 from typing import TYPE_CHECKING
 
 from django.db import models
@@ -6,10 +7,9 @@ from common.models import UUIDModel
 from player.utils.player import generate_session_token
 
 if TYPE_CHECKING:
-    from django.db.models.manager import RelatedManager
+    from django.db.models.fields.related_descriptors import RelatedManager
 
     from game.models.card import CardDraw
-    from player.models import PlayerRole
     from room.models import Room
 
 
@@ -28,6 +28,7 @@ class PlayerRole(models.Model):
 
 class Player(UUIDModel):
     draws: "RelatedManager[CardDraw]"
+    room_id: "uuid.UUID"
 
     session_token = models.CharField(unique=True, max_length=64, editable=False, default=generate_session_token)
     nickname = models.CharField(max_length=50)
@@ -51,6 +52,10 @@ class Player(UUIDModel):
     @property
     def is_host(self) -> bool:
         return self.room.host_id == self.id
+
+    @property
+    def is_authenticated(self) -> bool:
+        return True
 
     def __str__(self) -> str:
         return self.nickname

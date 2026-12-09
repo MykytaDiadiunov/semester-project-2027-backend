@@ -1,6 +1,6 @@
 from http import HTTPMethod
 
-from django.contrib.auth import get_user_model
+from django.contrib.auth.models import User
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
@@ -12,7 +12,7 @@ from user.serializers.user import CompactUserSerializer, UserSerializer
 
 
 class UserViewSet(ReadOnlyModelViewSet):
-    queryset = get_user_model().objects.order_by("id")
+    queryset = User.objects.order_by("id")
     serializer_class = CompactUserSerializer
     permission_classes = [IsAuthenticated]
 

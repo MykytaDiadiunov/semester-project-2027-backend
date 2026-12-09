@@ -6,7 +6,7 @@ from django.utils import timezone
 from common.models import UUIDModel
 
 if TYPE_CHECKING:
-    from django.db.models.manager import RelatedManager
+    from django.db.models.fields.related_descriptors import RelatedManager
 
     from game.models.card import CardDraw
     from game.models.topic import DebateTopic

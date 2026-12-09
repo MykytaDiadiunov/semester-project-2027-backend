@@ -114,15 +114,17 @@ REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        "player.authentication.PlayerTokenAuthentication",
         "rest_framework.authentication.TokenAuthentication",
     ],
 }
 
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "DRF Boilerplate",
-    "DESCRIPTION": "DRF Boilerplate Desc",
+    "TITLE": "Prezydent GO API",
+    "DESCRIPTION": "Backend gry Prezydent GO",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_PATCH": True,
+    "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
 }

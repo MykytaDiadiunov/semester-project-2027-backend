@@ -5,7 +5,7 @@ from django.db import models
 from common.models import UUIDModel
 
 if TYPE_CHECKING:
-    from django.db.models.manager import RelatedManager
+    from django.db.models.fields.related_descriptors import RelatedManager
 
     from game.models.round import GameRound
     from player.models.player import Player

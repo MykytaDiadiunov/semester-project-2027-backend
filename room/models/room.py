@@ -9,7 +9,7 @@ from room.utils.room import ROOM_CODE_LENGTH, generate_room_code
 if TYPE_CHECKING:
     import uuid
 
-    from django.db.models.manager import RelatedManager
+    from django.db.models.fields.related_descriptors import RelatedManager
 
     from game.models.round import GameRound
     from player.models import Player
