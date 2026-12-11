@@ -7,7 +7,6 @@ from common.models import UUIDModel
 if TYPE_CHECKING:
     from django.db.models.fields.related_descriptors import RelatedManager
 
-    from game.models.round import GameRound
     from player.models.player import Player
 
 
@@ -15,11 +14,6 @@ class CardRarityChoices(models.TextChoices):
     COMMON = "common", "Common"
     EPIC = "epic", "Epic"
     LEGENDARY = "legendary", "Legendary"
-
-
-class CardPerkChoices(models.TextChoices):
-    ADD_BALANCE = "add_balance", "Add balance"
-    STEAL_BALANCE = "steal_balance", "Steal balance"
 
 
 class Card(models.Model):
@@ -32,20 +26,14 @@ class Card(models.Model):
         choices=CardRarityChoices.choices,
         default=CardRarityChoices.COMMON,
     )
-    perk_label = models.CharField(max_length=100)
-    perk_type = models.CharField(max_length=50, choices=CardPerkChoices.choices)
-    perk_value = models.PositiveIntegerField()
 
     def __str__(self) -> str:
         return f"{self.name} ({self.rarity})"
 
 
 class CardDraw(UUIDModel):
-    round: "models.ForeignKey[GameRound]" = models.ForeignKey(
-        "game.GameRound",
-        on_delete=models.CASCADE,
-        related_name="draws",
-    )
+    """A card in a player's hand; dealt once for the whole game."""
+
     player: "models.ForeignKey[Player]" = models.ForeignKey(
         "player.Player",
         on_delete=models.CASCADE,
@@ -59,7 +47,10 @@ class CardDraw(UUIDModel):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["round", "player", "slot_idx"],
-                name="unique_card_slot_per_player_round",
+                fields=["player", "slot_idx"],
+                name="unique_card_slot_per_player",
             ),
         ]
+
+    def __str__(self) -> str:
+        return f"{self.player.nickname} — slot {self.slot_idx}: {self.card.name}"

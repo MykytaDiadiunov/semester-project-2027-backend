@@ -8,13 +8,18 @@ from common.models import UUIDModel
 if TYPE_CHECKING:
     from django.db.models.fields.related_descriptors import RelatedManager
 
-    from game.models.card import CardDraw
-    from game.models.topic import DebateTopic
+    from game.models.vote import Vote
+    from player.models.player import Player
     from room.models.room import Room
 
 
+class RoundKindChoices(models.TextChoices):
+    SPEECH = "speech", "Speech"
+    VOTING = "voting", "Voting"
+
+
 class GameRound(UUIDModel):
-    draws: "RelatedManager[CardDraw]"
+    votes: "RelatedManager[Vote]"
 
     room: "models.ForeignKey[Room]" = models.ForeignKey(
         "room.Room",
@@ -22,13 +27,17 @@ class GameRound(UUIDModel):
         related_name="rounds",
         editable=False,
     )
-    topic: "models.ForeignKey[DebateTopic]" = models.ForeignKey(
-        "game.DebateTopic",
-        on_delete=models.PROTECT,
-        related_name="rounds",
-    )
 
     number = models.PositiveSmallIntegerField()
+    kind = models.CharField(max_length=30, choices=RoundKindChoices.choices)
+    candidate: "models.ForeignKey[Player | None]" = models.ForeignKey(
+        "player.Player",
+        on_delete=models.SET_NULL,
+        related_name="speech_rounds",
+        null=True,
+        blank=True,
+    )
+
     duration_sec = models.PositiveSmallIntegerField(default=90)
 
     started_at = models.DateTimeField()
@@ -53,4 +62,4 @@ class GameRound(UUIDModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.room.code} — round {self.number}"
+        return f"{self.room.code} — round {self.number} ({self.kind})"

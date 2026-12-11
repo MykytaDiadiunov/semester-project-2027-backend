@@ -36,7 +36,11 @@ class Room(UUIDModel):
     )
     max_players = models.PositiveSmallIntegerField(default=20)
 
-    status = models.CharField(max_length=100, choices=RoomStatusChoice.choices, default=RoomStatusChoice.LOBBY)
+    status = models.CharField(
+        max_length=100,
+        choices=RoomStatusChoice.choices,
+        default=RoomStatusChoice.LOBBY,
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -52,6 +56,10 @@ class Room(UUIDModel):
     @property
     def free_slots(self) -> int:
         return max(self.max_players - self.players_count, 0)
+
+    @property
+    def current_round(self) -> "GameRound | None":
+        return self.rounds.order_by("-number").first()
 
     def __str__(self) -> str:
         return f"{self.name} ({self.code})"

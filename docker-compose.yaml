@@ -12,6 +12,15 @@ services:
       - .env
     restart: always
 
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
   backend:
     build: .
     command: python manage.py runserver 0.0.0.0:8000
@@ -21,8 +30,11 @@ services:
       - '8000:8000'
     depends_on:
       db: { condition: service_healthy }
+      redis: { condition: service_healthy }
     env_file:
       - .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
 
 volumes:
   postgres_data:

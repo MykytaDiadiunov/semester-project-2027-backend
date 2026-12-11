@@ -7,7 +7,6 @@ class ReadPlayerRoleModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = PlayerRole
         fields = "__all__"
-        read_only_fields = [fields]
 
 
 class ReadPlayerModelSerializer(serializers.ModelSerializer):
@@ -43,3 +42,4 @@ class ChangePlayerReadyStatusModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = Player
         fields = ("is_ready",)
+        extra_kwargs = {"is_ready": {"required": True}}

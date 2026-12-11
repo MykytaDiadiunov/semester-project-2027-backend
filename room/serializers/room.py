@@ -26,6 +26,13 @@ class ReadRoomModelSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class RoomShortReadModelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Room
+        fields = ("id", "name", "code", "max_players", "status")
+        read_only_fields = fields
+
+
 class CreateRoomInputModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = Room

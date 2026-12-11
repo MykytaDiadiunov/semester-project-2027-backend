@@ -10,7 +10,11 @@ if TYPE_CHECKING:
     from django.db.models.fields.related_descriptors import RelatedManager
 
     from game.models.card import CardDraw
+    from game.models.round import GameRound
+    from game.models.vote import Vote
     from room.models import Room
+
+PLAYER_CANDIDATE_SLUG = "kandydat"
 
 
 class PlayerRole(models.Model):
@@ -28,6 +32,9 @@ class PlayerRole(models.Model):
 
 class Player(UUIDModel):
     draws: "RelatedManager[CardDraw]"
+    speech_rounds: "RelatedManager[GameRound]"
+    votes_cast: "RelatedManager[Vote]"
+    votes_received: "RelatedManager[Vote]"
     room_id: "uuid.UUID"
 
     session_token = models.CharField(unique=True, max_length=64, editable=False, default=generate_session_token)

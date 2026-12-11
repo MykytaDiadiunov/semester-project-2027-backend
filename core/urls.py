@@ -10,6 +10,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/room/", include("room.urls")),
     path("api/v1/player/", include("player.urls")),
+    path("api/v1/game/", include("game.urls")),
 ]
 
 if settings.DEBUG:
