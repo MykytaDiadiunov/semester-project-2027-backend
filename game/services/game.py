@@ -119,7 +119,7 @@ class GameService:
             raise ValidationError("The game is not in progress")
 
         current = room.current_round
-        if current is not None and not current.is_over:
+        if current is not None and not current.is_over and not GameService.everyone_voted(current):
             raise ValidationError("Current round is not over yet")
 
         if current is not None and current.kind == RoundKindChoices.VOTING:
@@ -149,6 +149,14 @@ class GameService:
 
         broadcast(room.id, ROUND_STARTED, ReadRoundModelSerializer(new_round).data)
         return new_round
+
+    @staticmethod
+    def everyone_voted(game_round: GameRound) -> bool:
+        """A voting round can be closed early once every voter has voted."""
+        if game_round.kind != RoundKindChoices.VOTING:
+            return False
+        progress = VoteService.vote_progress(game_round)
+        return progress["voted"] >= progress["total"]
 
     @staticmethod
     def finish_game(room: Room) -> None:

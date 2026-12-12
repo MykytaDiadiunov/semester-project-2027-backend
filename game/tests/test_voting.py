@@ -27,6 +27,22 @@ class VoteTests(GameTestCase):
             [("vote_cast", {"voted": count, "total": total}) for count in (1, 2, 3)],
         )
 
+    def test_voting_can_not_be_closed_early_while_someone_has_not_voted(self):
+        self.play_until_voting(self.game)
+        for voter in self.game.voters[:-1]:
+            self.vote(voter, self.candidate_id)
+
+        self.assertEqual(self.next_round(self.game).status_code, 400)
+
+    def test_voting_is_closed_early_once_everyone_voted(self):
+        self.play_until_voting(self.game)
+        for voter in self.game.voters:
+            self.assertEqual(self.vote(voter, self.candidate_id).status_code, 200)
+
+        # no expire_rounds(): the voting timer is still running
+        self.assertEqual(self.next_round(self.game).status_code, 201)
+        self.assertEqual(self.results(self.game.host).status_code, 200)
+
     def test_vote_once(self):
         self.play_until_voting(self.game)
         self.vote(self.game.voters[0], self.candidate_id)

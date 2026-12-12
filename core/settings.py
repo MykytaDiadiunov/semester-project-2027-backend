@@ -73,7 +73,16 @@ ASGI_APPLICATION = "core.asgi.application"
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {"hosts": [env("REDIS_URL", default="redis://localhost:6379/0")]},
+        "CONFIG": {
+            "hosts": [
+                {
+                    "address": env("REDIS_URL", default="redis://localhost:6379/0"),
+                    # redis-py 8 defaults socket_timeout to 5s, the same as channels_redis'
+                    # blocking read (brpop_timeout=5): every idle socket would crash on timeout
+                    "socket_timeout": 15,
+                }
+            ]
+        },
     },
 }
 
