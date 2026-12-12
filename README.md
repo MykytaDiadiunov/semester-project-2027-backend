@@ -2,6 +2,10 @@
 
 A minimal starting point for a Django REST Framework API, running on PostgreSQL in Docker.
 
+## API documentation
+
+For the frontend: endpoints, request and response formats, WebSocket events and error texts are described in [docs/README.md](docs/README.md).
+
 ## Stack
 
 - Python 3.11, Django 4.2+, Django REST Framework
